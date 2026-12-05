@@ -1,0 +1,7 @@
+import type { Note } from '../types/note'
+import { supabase } from '../lib/supabaseClient'
+export async function listNotes(){ if(!supabase) throw new Error('Supabaseが設定されていません'); const {data,error}=await supabase.from('notes').select('*').order('updated_at',{ascending:false}); if(error)throw error; return (data||[]) as Note[] }
+export async function saveNote(note:Note, baseline?:string, force=false){ if(!supabase) throw new Error('Supabaseが設定されていません'); if(baseline&&!force){const {data,error}=await supabase.from('notes').select('updated_at').eq('id',note.id).maybeSingle(); if(error)throw error; if(data?.updated_at&&data.updated_at!==baseline)throw new Error('CONFLICT')} const {data,error}=await supabase.from('notes').upsert({...note,updated_at:new Date().toISOString()}).select().single(); if(error)throw error; return data as Note }
+export async function removeNote(id:string){if(!supabase)throw new Error('Supabase未設定');const {error}=await supabase.from('notes').update({deleted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error}
+export async function restoreNote(id:string){if(!supabase)throw new Error('Supabase未設定');const {error}=await supabase.from('notes').update({deleted_at:null,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error}
+export async function permanentlyDelete(id:string){if(!supabase)throw new Error('Supabase未設定');const {error}=await supabase.from('notes').delete().eq('id',id);if(error)throw error}

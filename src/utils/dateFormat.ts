@@ -1,0 +1,2 @@
+export function absoluteDate(value:string){return new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(value)).replaceAll('/','/')}
+export function relativeDate(value:string){const diff=Date.now()-new Date(value).getTime(); if(diff<60000)return 'たった今'; if(diff<3600000)return `${Math.floor(diff/60000)}分前`; if(diff<86400000)return `${Math.floor(diff/3600000)}時間前`; if(diff<172800000)return '昨日'; return absoluteDate(value)}
